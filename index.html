@@ -1,0 +1,644 @@
+สวัสดีครับน้อง ๆ ทุกคน! ยินดีต้อนรับสู่วิชาวิทยาการคำนวณครับ วันนี้พี่ "จีมิน" ในฐานะผู้ช่วยสอนคนเดิม จะมาพาทุกคนลงมือสร้างโปรแกรม To-Do List แบบ Single Page Application (SPA) สำหรับจัดการการบ้านและกิจกรรมต่าง ๆ
+
+รอบนี้พี่จัดให้ตามคำขอเลยครับ! เราจะเปลี่ยนสไตล์มาเป็น UI โทนสีพาสเทลน่ารัก ละมุนตา (Cute Pastel Purple 🧸💜) ที่เข้ากับพื้นหลังสีม่วงได้อย่างลงตัวสุด ๆ พร้อมฟังก์ชันสลับ Light / Dark Mode ที่ยังคงความน่ารักเอาไว้ทั้งสองแบบ และที่สำคัญคือ รวมโค้ดทุกอย่าง (HTML, CSS, JS) ไว้ในไฟล์เดียว เพื่อให้น้อง ๆ นำไปอัปโหลดขึ้น GitHub Pages ได้ง่ายที่สุดครับ
+
+หยุดส่องสตอรี่แล้วเตรียมตัวมาเปิดคอมพิวเตอร์เขียนโค้ดเพื่อพัฒนาวินัยไปพร้อมกับพี่เลยครับ!
+
+1. โครงสร้างของโปรแกรม (Architecture)
+แอปพลิเคชันนี้ทำงานบนฝั่งผู้ใช้ทั้งหมด (Client-side) โดยโครงสร้างภายในไฟล์เดียวจะแบ่งหน้าที่ออกเป็น 3 ส่วนหลัก:
+
+HTML (โครงสร้าง): จัดวางกล่องข้อมูล ฟอร์มสำหรับกรอกการบ้าน การ์ดแสดงผล Dashboard และตารางรายการงาน
+
+CSS (การตกแต่ง): ใช้ดีไซน์แบบ Soft Pop & Cloud เน้นความโค้งมน ละมุนตา ใช้โทนสีม่วงพาสเทล ลาเวนเดอร์ และสีครีม เพื่อให้รู้สึกสบายตาเวลานั่งทำงานนาน ๆ
+
+JavaScript (ระบบคำนวณ): ควบคุมการจัดเก็บข้อมูล ค้นหา คัดกรอง จัดเรียงลำดับงานตามความเร่งด่วน และเชื่อมต่อข้อมูลเข้ากับ Local Storage ของเว็บเบราว์เซอร์
+
+2. โค้ดโปรแกรมรวม (index.html) พร้อมใช้งานจริง
+ให้น้อง ๆ คัดลอกโค้ดทั้งหมดในกล่องด้านล่างนี้ ไปวางในโปรแกรมสร้างโค้ด (เช่น VS Code, Notepad++) แล้วบันทึกไฟล์โดยตั้งชื่อว่า index.html (ห้ามสะกดผิดนะครับ เพื่อให้ GitHub Pages ตรวจเจอเป็นหน้าแรก)
+
+HTML
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧸 My Cute Pastel To-Do List & Dashboard</title>
+    <style>
+        /* ==========================================
+           CSS: การตกแต่งและคุมโทนสีน่ารักสไตล์พาสเทล
+           ========================================== */
+        
+        /* กำหนดตัวแปรสีสำหรับโหมดธรรมดา (Light Mode - 💜 ม่วงพาสเทลละมุน) */
+        :root {
+            --bg-color: #f3f0ff;
+            --main-purple: #e8dff5;
+            --card-bg: #ffffff;
+            --text-main: #4a3e56;
+            --text-sub: #7d6e8d;
+            --accent-pink: #ffc6ff;
+            --accent-purple: #bdb2ff;
+            --border-color: #e2d4f0;
+            --shadow: 0 8px 20px rgba(189, 178, 255, 0.15);
+        }
+
+        /* กำหนดตัวแปรสีสำหรับโหมดมืด (Dark Mode - 🌌 ม่วงกลางคืนนุ่มนวล) */
+        [data-theme="dark"] {
+            --bg-color: #211c27;
+            --main-purple: #32293d;
+            --card-bg: #2a2233;
+            --text-main: #f3f0ff;
+            --text-sub: #b5a7c2;
+            --accent-pink: #ffadad;
+            --accent-purple: #9bf6ff;
+            --border-color: #443752;
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* รีเซ็ตค่าเริ่มต้นของเบราว์เซอร์ */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 20% 20%, var(--main-purple) 0%, transparent 40%),
+                              radial-gradient(circle at 80% 80%, var(--accent-pink) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ส่วนหัวของหน้าเว็บ */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            padding: 15px 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ปุ่มสลับโหมดสุดคิ้วท์ */
+        .theme-btn {
+            background: var(--accent-purple);
+            color: #4a3e56;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* จัด Layout แยกเป็น 2 ฝั่งเมื่อเปิดในคอมพิวเตอร์ */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 992px) {
+            .main-grid {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        /* สไตล์กล่องการ์ดโค้งมนน่ารัก */
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* จัดการสไตล์ฟอร์มและกล่องรับข้อมูล input */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-purple);
+        }
+
+        /* ปุ่มกดสั่งงานต่าง ๆ */
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-add { background: #c1f0ff; color: #1e5061; width: 100%; }
+        .btn-cancel { background: #ffccd5; color: #641e2a; }
+        .btn-edit { background: #ffe5ec; color: #6c2d40; }
+        .btn-delete { background: #ffadad; color: #5c1e1e; }
+        .btn-clear-all { background: #ffd6a5; color: #5c390a; font-size: 0.8rem; padding: 6px 12px; }
+
+        /* การออกแบบ Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        @media (min-width: 576px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-box {
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            padding: 12px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-title {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .subject-tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .sub-tag {
+            background: var(--main-purple);
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        /* ส่วนแสดงผลแถวรายชื่องาน To-Do Item */
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 18px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .task-item {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        /* ป้ายกำกับเล็ก ๆ (Badges) */
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        .badge-high { background: #ffadad; color: #5c1e1e; }
+        .badge-medium { background: #ffd6a5; color: #5c390a; }
+        .badge-low { background: #caffbf; color: #1e4d1e; }
+
+        .badge-todo { background: #dfd7e7; color: #5c5066; }
+        .badge-doing { background: #9bf6ff; color: #1e4e52; }
+        .badge-done { background: #bdb2ff; color: #352c66; text-decoration: line-through; opacity: 0.7; }
+
+        /* ไฮไลท์สำหรับงานด่วนพิเศษ */
+        .urgent-border {
+            border-left: 6px solid #ffadad;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🔮 My Cute To-Do Space</h1>
+            <button class="theme-btn" onclick="toggleTheme()">สลับโหมด ☀️/🌙</button>
+        </header>
+
+        <div class="main-grid">
+            
+            <aside>
+                <div class="card">
+                    <h2 id="formTitle">📝 เพิ่มภารกิจใหม่</h2>
+                    <input type="hidden" id="editIndex" value="-1">
+                    
+                    <div class="form-group">
+                        <label for="taskTitle">ชื่องาน/การบ้าน *</label>
+                        <input type="text" id="taskTitle" placeholder="เช่น การบ้านคณิตหน้า 90">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskSubject">รายวิชา</label>
+                        <input type="text" id="taskSubject" placeholder="เช่น คณิตศาสตร์, อังกฤษ">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDeadline">กำหนดส่ง *</label>
+                        <input type="date" id="taskDeadline">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">ความสำคัญ</label>
+                        <select id="taskPriority">
+                            <option value="ต่ำ">ต่ำ 🟢</option>
+                            <option value="ปานกลาง" selected>ปานกลาง 🟡</option>
+                            <option value="สูง">สูง 🔴</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskStatus">สถานะ</label>
+                        <select id="taskStatus">
+                            <option value="ยังไม่ทำ">ยังไม่ทำ ⏳</option>
+                            <option value="กำลังทำ">กำลังทำ ⚙️</option>
+                            <option value="เสร็จแล้ว">เสร็จแล้ว ✅</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn-add" id="saveBtn" onclick="saveTask()">บันทึกข้อมูล</button>
+                        <button class="btn-cancel" id="cancelBtn" onclick="resetForm()" style="display:none;">ยกเลิก</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🔍 ค้นหาและคัดกรอง</h2>
+                    <div class="form-group">
+                        <label for="searchTitle">ค้นหาจากชื่อภารกิจ</label>
+                        <input type="text" id="searchTitle" oninput="renderApp()" placeholder="พิมพ์ชื่อการบ้าน...">
+                    </div>
+                    <div class="form-group">
+                        <label for="filterSubject">กรองเฉพาะวิชา</label>
+                        <input type="text" id="filterSubject" oninput="renderApp()" placeholder="พิมพ์ชื่อวิชา...">
+                    </div>
+                    <div class="form-group">
+                        <label for="filterStatus">กรองจากสถานะ</label>
+                        <select id="filterStatus" onchange="renderApp()">
+                            <option value="ทั้งหมด">ทั้งหมด</option>
+                            <option value="ยังไม่ทำ">ยังไม่ทำ</option>
+                            <option value="กำลังทำ">กำลังทำ</option>
+                            <option value="เสร็จแล้ว">เสร็จแล้ว</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filterPriority">กรองจากความสำคัญ</label>
+                        <select id="filterPriority" onchange="renderApp()">
+                            <option value="ทั้งหมด">ทั้งหมด</option>
+                            <option value="ต่ำ">ต่ำ</option>
+                            <option value="ปานกลาง">ปานกลาง</option>
+                            <option value="สูง">สูง</option>
+                        </select>
+                    </div>
+                </div>
+            </aside>
+
+            <main>
+                <div class="card">
+                    <h2>📊 สรุปภาพรวม (Dashboard)</h2>
+                    <div class="dashboard-grid">
+                        <div class="stat-box">
+                            <div class="stat-title">งานทั้งหมด</div>
+                            <div class="stat-num" id="statTotal" style="color: var(--accent-purple);">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-title">ยังไม่เสร็จ</div>
+                            <div class="stat-num" id="statPending" style="color: #ffd6a5;">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-title">เสร็จแล้ว</div>
+                            <div class="stat-num" id="statDone" style="color: #caffbf;">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-title">ด่วนมาก 🔥</div>
+                            <div class="stat-num" id="statUrgent" style="color: #ffadad;">0</div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label>📚 แยกตามรายวิชา:</label>
+                        <div class="subject-tag-container" id="subjectStats">
+                            </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h2>🧸 รายการที่ต้องทำทั้งหมด</h2>
+                        <button class="btn-clear-all" onclick="clearAllDone()">🧹 ลบงานที่เสร็จแล้ว</button>
+                    </div>
+                    <ul class="task-list" id="taskListContainer">
+                        </ul>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <script>
+        // 1. ดึงข้อมูลที่เคยเซฟไว้ในคอมพิวเตอร์ออกมารัน ถ้าไม่มีให้ตั้งเป็นอาเรย์ว่างเปล่า
+        let tasks = JSON.parse(localStorage.getItem('cute_todo_tasks')) || [];
+
+        // 2. ฟังก์ชันเพิ่มและอัปเดตข้อมูลงาน
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const subject = document.getElementById('taskSubject').value.trim();
+            const deadline = document.getElementById('taskDeadline').value;
+            const priority = document.getElementById('taskPriority').value;
+            const status = document.getElementById('taskStatus').value;
+            const editIndex = parseInt(document.getElementById('editIndex').value);
+
+            // แจ้งเตือนถ้านักเรียนลืมกรอกข้อมูลช่องสำคัญ
+            if (!title || !deadline) {
+                alert('⚠️ ต้องพิมพ์ชื่องานและใส่วันที่ส่งด้วยนะจ๊ะเด็ก ๆ!');
+                return;
+            }
+
+            const taskData = {
+                title,
+                subject: subject || 'ทั่วไป',
+                deadline,
+                priority,
+                status
+            };
+
+            if (editIndex === -1) {
+                // เพิ่มรายการใหม่เข้าไปในอาเรย์ต่อท้ายสุด
+                tasks.push(taskData);
+            } else {
+                // อัปเดตข้อมูลทับตำแหน่งเดิมที่เปิดแก้ไขขึ้นมา
+                tasks[editIndex] = taskData;
+            }
+
+            saveToLocalStorage(); // บันทึกลงหน่วยความจำถาวร
+            resetForm();          // เคลียร์ฟอร์มให้ว่างเปล่า
+            renderApp();          // วาดหน้าจออัปเดตใหม่
+        }
+
+        // 3. ฟังก์ชันเซฟข้อมูลเก็บลง Local Storage ป้องกันข้อมูลหายตอนกด F5
+        function saveToLocalStorage() {
+            localStorage.setItem('cute_todo_tasks', JSON.stringify(tasks));
+        }
+
+        // 4. ฟังก์ชันรีเซ็ตล้างข้อมูลในฟอร์มป้อนข้อมูลให้กลับเป็นค่าเริ่มต้น
+        function resetForm() {
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskSubject').value = '';
+            document.getElementById('taskDeadline').value = '';
+            document.getElementById('taskPriority').value = 'ปานกลาง';
+            document.getElementById('taskStatus').value = 'ยังไม่ทำ';
+            document.getElementById('editIndex').value = '-1';
+            document.getElementById('formTitle').innerText = '📝 เพิ่มภารกิจใหม่';
+            document.getElementById('saveBtn').innerText = 'บันทึกข้อมูล';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        // 5. ฟังก์ชันดึงค่าจากรายการมาแสดงบนฟอร์มเพื่อแก้ไขข้อมูล
+        function editTask(index) {
+            const task = tasks[index];
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskSubject').value = task.subject;
+            document.getElementById('taskDeadline').value = task.deadline;
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('taskStatus').value = task.status;
+            document.getElementById('editIndex').value = index;
+
+            document.getElementById('formTitle').innerText = '✏️ กำลังแก้ไขงาน';
+            document.getElementById('saveBtn').innerText = 'บันทึกการแก้ไข';
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+        }
+
+        // 6. ฟังก์ชันคลิกสลับเปลี่ยนสถานะงานแบบด่วน (ยังไม่ทำ -> กำลังทำ -> เสร็จแล้ว)
+        function toggleStatus(index) {
+            const statusFlow = ['ยังไม่ทำ', 'กำลังทำ', 'เสร็จแล้ว'];
+            let currentIdx = statusFlow.indexOf(tasks[index].status);
+            let nextIdx = (currentIdx + 1) % statusFlow.length;
+            
+            tasks[index].status = statusFlow[nextIdx];
+            saveToLocalStorage();
+            renderApp();
+        }
+
+        // 7. ฟังก์ชันลบงานออกทีละชิ้น
+        function deleteTask(index) {
+            if (confirm('🧸 ต้องการลบงานนี้ออกใช่ไหมเอ่ย?')) {
+                tasks.splice(index, 1);
+                saveToLocalStorage();
+                renderApp();
+            }
+        }
+
+        // 8. ฟังก์ชันเคลียร์ขยะ ลบงานที่ทำเสร็จสมบูรณ์ออกทั้งหมดในคลิกเดียว
+        function clearAllDone() {
+            if (confirm('🧹 ต้องการลบงานที่ทำเสร็จแล้วออกทั้งหมดเพื่อเคลียร์พื้นที่ใช่ไหมคราบบบ?')) {
+                tasks = tasks.filter(task => task.status !== 'เสร็จแล้ว');
+                saveToLocalStorage();
+                renderApp();
+            }
+        }
+
+        // 9. ฟังก์ชันคำนวณความเร่งด่วน (เหลือน้อยกว่าหรือเท่ากับ 3 วันนับจากวันปัจจุบัน)
+        function checkUrgent(deadlineStr) {
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const deadlineDate = new Date(deadlineStr);
+            deadlineDate.setHours(0,0,0,0);
+            
+            const diffTime = deadlineDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays >= 0 && diffDays <= 3;
+        }
+
+        // 10. ฟังก์ชันสำหรับเปลี่ยนโหมดสลับสี Light / Dark Mode 
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        }
+
+        // 11. ฟังก์ชัน Render หลัก จัดเรียงข้อมูล และแสดงผลแดชบอร์ด
+        function renderApp() {
+            const listContainer = document.getElementById('taskListContainer');
+            listContainer.innerHTML = '';
+
+            // รับค่าจากกล่องค้นหาและตัวกรองข้อมูลบนหน้าจอ
+            const searchVal = document.getElementById('searchTitle').value.toLowerCase();
+            const filterSubVal = document.getElementById('filterSubject').value.toLowerCase();
+            const filterStatusVal = document.getElementById('filterStatus').value;
+            const filterPriorityVal = document.getElementById('filterPriority').value;
+
+            // ตัวแปรสะสมยอดสถิติแดชบอร์ด
+            let totalTasks = tasks.length;
+            let pendingTasks = 0;
+            let doneTasks = 0;
+            let urgentTasks = 0;
+            let subjectCounts = {};
+
+            // ทำการสำรอง Index เดิม แล้วคัดลอกมาจัดเรียงเรียงตามวันที่ (งานที่ใกล้ส่งจะขึ้นก่อน)
+            const processedTasks = tasks.map((task, idx) => ({ ...task, originalIndex: idx }))
+                .sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+            // ทำการวนลูปเช็คและคำนวณผลลัพธ์
+            processedTasks.forEach(task => {
+                // คำนวณสรุปยอดตัวเลขหลักบนบอร์ดสถิติ
+                if (task.status === 'เสร็จแล้ว') doneTasks++;
+                else pendingTasks++;
+
+                if (task.status !== 'เสร็จแล้ว' && checkUrgent(task.deadline)) urgentTasks++;
+
+                if (task.subject) {
+                    subjectCounts[task.subject] = (subjectCounts[task.subject] || 0) + 1;
+                }
+
+                // การตรวจสอบเงื่อนไข ค้นหา/คัดกรองข้อมูล
+                const matchSearch = task.title.toLowerCase().includes(searchVal);
+                const matchSubject = task.subject.toLowerCase().includes(filterSubVal);
+                const matchStatus = (filterStatusVal === 'ทั้งหมด') || (task.status === filterStatusVal);
+                const matchPriority = (filterPriorityVal === 'ทั้งหมด') || (task.priority === filterPriorityVal);
+
+                // หากผ่านเงื่อนไขการค้นหาทั้งหมด ให้ทำการสร้าง Component แสดงผลขึ้นบนหน้าเว็บ
+                if (matchSearch && matchSubject && matchStatus && matchPriority) {
+                    const li = document.createElement('li');
+                    const isUrgent = task.status !== 'เสร็จแล้ว' && checkUrgent(task.deadline);
+                    
+                    li.className = `task-item ${isUrgent ? 'urgent-border' : ''}`;
+
+                    let pBadge = task.priority === 'สูง' ? 'badge-high' : (task.priority === 'ปานกลาง' ? 'badge-medium' : 'badge-low');
+                    let sBadge = task.status === 'เสร็จแล้ว' ? 'badge-done' : (task.status === 'กำลังทำ' ? 'badge-doing' : 'badge-todo');
+
+                    li.innerHTML = `
+                        <div>
+                            <h3 style="margin-bottom: 5px;">${task.title}</h3>
+                            <div>
+                                <span class="badge ${pBadge}">ความสำคัญ: ${task.priority}</span>
+                                <span class="badge ${sBadge}" style="cursor: pointer;" onclick="toggleStatus(${task.originalIndex})">${task.status} 🔄</span>
+                                <span style="font-size: 0.85rem; color: var(--text-sub);">📚 วิชา: ${task.subject}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; margin-top: 6px; font-weight: bold;">
+                                📅 ต้องส่งภายใน: ${task.deadline} ${isUrgent ? '⚠️ (รีบส่งด่วน!)' : ''}
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn-edit" onclick="editTask(${task.originalIndex})">แก้ไข</button>
+                            <button class="btn-delete" onclick="deleteTask(${task.originalIndex})">ลบ</button>
+                        </div>
+                    `;
+                    listContainer.appendChild(li);
+                }
+            });
+
+            // อัปเดตตัวเลขการสรุปสถิติลงบนกล่องข้อความ
+            document.getElementById('statTotal').innerText = totalTasks;
+            document.getElementById('statPending').innerText = pendingTasks;
+            document.getElementById('statDone').innerText = doneTasks;
+            document.getElementById('statUrgent').innerText = urgentTasks;
+
+            // วาดป้ายรายวิชาและสรุปจำนวนงานสะสม
+            const subjectStatsDiv = document.getElementById('subjectStats');
+            subjectStatsDiv.innerHTML = '';
+            
+            if (Object.keys(subjectCounts).length === 0) {
+                subjectStatsDiv.innerHTML = '<span style="font-size:0.85rem; opacity:0.6;">ไม่มีข้อมูลวิชา</span>';
+            } else {
+                for (const [sub, count] of Object.entries(subjectCounts)) {
+                    const span = document.createElement('span');
+                    span.className = 'sub-tag';
+                    span.innerText = `🏷️ ${sub} (${count})`;
+                    subjectStatsDiv.appendChild(span);
+                }
+            }
+        }
+
+        // สั่งให้ระบบเริ่มทำงานวาดองค์ประกอบทันทีเมื่อเปิดเบราว์เซอร์เข้ามาครั้งแรก
+        renderApp();
+    </script>
+</body>
+</html>
